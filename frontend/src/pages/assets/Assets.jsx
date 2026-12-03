@@ -64,7 +64,7 @@ function Assets() {
 
   useEffect(() => {
     if (canManage) {
-      api.get("/api/branches").then(setBranches).catch(() => {});
+      api.get("/api/branches").then(setBranches).catch(() => { });
     }
   }, [canManage]);
 
@@ -213,7 +213,7 @@ function Assets() {
               <table className="w-full text-sm text-left">
                 <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
                   <tr>
-                    <th className="px-5 py-3">Asset Name</th>
+                    <th className="px-5 py-3">Asset Code</th>
                     <th className="px-5 py-3">Type</th>
                     <th className="px-5 py-3">Serial Number</th>
                     <th className="px-5 py-3">Branch</th>
@@ -277,7 +277,7 @@ function Assets() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Asset Name</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Asset Code</label>
               <input
                 type="text"
                 required
