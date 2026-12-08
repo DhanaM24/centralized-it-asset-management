@@ -1,0 +1,29 @@
+◇ injected env (8) from .env
+◇ injected env (0) from .env
+Server startup failed!
+Error details: AggregateError [EACCES]: 
+    at C:\Users\dhana\Desktop\centralized-it-asset-management\backend\node_modules\pg-pool\index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async startServer (C:\Users\dhana\Desktop\centralized-it-asset-management\backend\src\server.js:10:5) {
+  code: 'EACCES',
+  [errors]: [
+    Error: connect EACCES ::1:5433
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -4092,
+      code: 'EACCES',
+      syscall: 'connect',
+      address: '::1',
+      port: 5433
+    },
+    Error: connect EACCES 127.0.0.1:5433
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -4092,
+      code: 'EACCES',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 5433
+    }
+  ]
+}
