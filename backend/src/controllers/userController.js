@@ -28,7 +28,7 @@ const getUser = async (req, res) => {
 
 const addUser = async (req, res) => {
   try {
-    const { branch_id, full_name, email, password, role = "Branch User", is_active = true } = req.body;
+    const { branch_id, division_id, section_id, full_name, email, password, role = "Branch User", is_active = true } = req.body;
 
     if (!full_name?.trim() || !email?.trim() || !password?.trim()) {
       return res.status(400).json({
@@ -52,6 +52,8 @@ const addUser = async (req, res) => {
 
     const user = await userModel.createUser({
       branch_id,
+      division_id,
+      section_id,
       full_name: full_name.trim(),
       email: email.trim().toLowerCase(),
       password_hash,
@@ -79,7 +81,7 @@ const addUser = async (req, res) => {
 
 const editUser = async (req, res) => {
   try {
-    const { branch_id, full_name, email, role, is_active = true, password } = req.body;
+    const { branch_id, division_id, section_id, full_name, email, role, is_active = true, password } = req.body;
 
     if (!full_name?.trim() || !email?.trim() || !VALID_ROLES.includes(role)) {
       return res.status(400).json({
@@ -89,6 +91,8 @@ const editUser = async (req, res) => {
 
     const user = await userModel.updateUser(req.params.id, {
       branch_id,
+      division_id,
+      section_id,
       full_name: full_name.trim(),
       email: email.trim().toLowerCase(),
       role,

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Monitor, Plus, Search, Pencil, Trash2 } from "lucide-react";
 import MainLayout from "../../components/layout/MainLayout";
 import Modal from "../../components/common/Modal";
+import HierarchySelect from "../../components/common/HierarchySelect";
 import { api } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 
@@ -9,7 +10,10 @@ const ASSET_TYPES = ["Desktop", "Laptop", "Printer", "Monitor", "Switch", "Route
 const ASSET_STATUSES = ["Active", "Under Repair", "Retired"];
 
 const INITIAL_FORM = {
+  organization_id: "",
   branch_id: "",
+  division_id: "",
+  section_id: "",
   asset_name: "",
   asset_type: "Desktop",
   serial_number: "",
@@ -27,7 +31,10 @@ function Assets() {
   const isAdmin = hasRole("Admin");
 
   const [assets, setAssets] = useState([]);
+  const [organizations, setOrganizations] = useState([]);
   const [branches, setBranches] = useState([]);
+  const [divisions, setDivisions] = useState([]);
+  const [sections, setSections] = useState([]);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -64,7 +71,19 @@ function Assets() {
 
   useEffect(() => {
     if (canManage) {
-      api.get("/api/branches").then(setBranches).catch(() => { });
+      Promise.all([
+        api.get("/api/organizations"),
+        api.get("/api/branches"),
+        api.get("/api/divisions"),
+        api.get("/api/sections"),
+      ])
+        .then(([orgData, branchData, divData, secData]) => {
+          setOrganizations(orgData);
+          setBranches(branchData);
+          setDivisions(divData);
+          setSections(secData);
+        })
+        .catch(() => {});
     }
   }, [canManage]);
 
@@ -75,9 +94,12 @@ function Assets() {
 
   const openCreateModal = () => {
     setEditingAsset(null);
+    const firstOrg = organizations[0]?.organization_id || "";
+    const firstBranch = branches.find((b) => String(b.organization_id) === String(firstOrg)) || branches[0];
     setForm({
       ...INITIAL_FORM,
-      branch_id: branches[0]?.branch_id || "",
+      organization_id: firstOrg ? String(firstOrg) : "",
+      branch_id: firstBranch ? String(firstBranch.branch_id) : "",
     });
     setModalOpen(true);
   };
@@ -85,7 +107,10 @@ function Assets() {
   const openEditModal = (asset) => {
     setEditingAsset(asset);
     setForm({
-      branch_id: asset.branch_id,
+      organization_id: asset.organization_id ? String(asset.organization_id) : "",
+      branch_id: asset.branch_id ? String(asset.branch_id) : "",
+      division_id: asset.division_id ? String(asset.division_id) : "",
+      section_id: asset.section_id ? String(asset.section_id) : "",
       asset_name: asset.asset_name,
       asset_type: asset.asset_type || "Other",
       serial_number: asset.serial_number || "",
@@ -236,7 +261,14 @@ function Assets() {
                       <td className="px-5 py-3.5 font-mono text-xs text-slate-600">
                         {a.serial_number || "—"}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-600">{a.branch_name}</td>
+                      <td className="px-5 py-3.5 text-slate-600">
+                        <div>{a.branch_name}</div>
+                        {(a.division_name || a.section_name) && (
+                          <div className="text-xs text-slate-400">
+                            {[a.division_name, a.section_name].filter(Boolean).join(" › ")}
+                          </div>
+                        )}
+                      </td>
                       <td className="px-5 py-3.5">
                         <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${statusBadge(a.status)}`}>
                           {a.status}
@@ -275,34 +307,28 @@ function Assets() {
         onClose={() => setModalOpen(false)}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Asset Code</label>
-              <input
-                type="text"
-                required
-                value={form.asset_name}
-                onChange={(e) => setForm({ ...form, asset_name: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Branch</label>
-              <select
-                required
-                value={form.branch_id}
-                onChange={(e) => setForm({ ...form, branch_id: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
-              >
-                <option value="">Select branch</option>
-                {branches.map((b) => (
-                  <option key={b.branch_id} value={b.branch_id}>
-                    {b.branch_name}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Asset Code</label>
+            <input
+              type="text"
+              required
+              value={form.asset_name}
+              onChange={(e) => setForm({ ...form, asset_name: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+            />
           </div>
+          <HierarchySelect
+            organizations={organizations}
+            branches={branches}
+            divisions={divisions}
+            sections={sections}
+            organizationId={form.organization_id}
+            branchId={form.branch_id}
+            divisionId={form.division_id}
+            sectionId={form.section_id}
+            branchRequired
+            onChange={(vals) => setForm({ ...form, ...vals })}
+          />
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Asset Type</label>

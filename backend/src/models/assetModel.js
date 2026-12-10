@@ -32,10 +32,17 @@ const getAllAssets = async ({ branch_id, asset_type, status, search } = {}) => {
   const result = await pool.query(
     `SELECT
        a.*,
+       b.organization_id,
+       o.organization_name,
        b.branch_name,
-       b.branch_code
+       b.branch_code,
+       d.division_name,
+       s.section_name
      FROM assets a
      JOIN branches b ON a.branch_id = b.branch_id
+     JOIN organizations o ON b.organization_id = o.organization_id
+     LEFT JOIN divisions d ON a.division_id = d.division_id
+     LEFT JOIN sections s ON a.section_id = s.section_id
      ${whereClause}
      ORDER BY a.asset_id`,
     values
@@ -48,10 +55,17 @@ const getAssetById = async (id) => {
   const result = await pool.query(
     `SELECT
        a.*,
+       b.organization_id,
+       o.organization_name,
        b.branch_name,
-       b.branch_code
+       b.branch_code,
+       d.division_name,
+       s.section_name
      FROM assets a
      JOIN branches b ON a.branch_id = b.branch_id
+     JOIN organizations o ON b.organization_id = o.organization_id
+     LEFT JOIN divisions d ON a.division_id = d.division_id
+     LEFT JOIN sections s ON a.section_id = s.section_id
      WHERE a.asset_id = $1`,
     [id]
   );
@@ -62,6 +76,8 @@ const getAssetById = async (id) => {
 const createAsset = async (data) => {
   const {
     branch_id,
+    division_id,
+    section_id,
     asset_name,
     asset_type = "Other",
     serial_number,
@@ -75,12 +91,14 @@ const createAsset = async (data) => {
 
   const result = await pool.query(
     `INSERT INTO assets
-       (branch_id, asset_name, asset_type, serial_number, brand, model,
+       (branch_id, division_id, section_id, asset_name, asset_type, serial_number, brand, model,
         purchase_date, warranty_until, status, notes)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
      RETURNING *`,
     [
       branch_id,
+      division_id || null,
+      section_id || null,
       asset_name,
       asset_type,
       serial_number || null,
@@ -99,6 +117,8 @@ const createAsset = async (data) => {
 const updateAsset = async (id, data) => {
   const {
     branch_id,
+    division_id,
+    section_id,
     asset_name,
     asset_type,
     serial_number,
@@ -113,19 +133,23 @@ const updateAsset = async (id, data) => {
   const result = await pool.query(
     `UPDATE assets
      SET branch_id = $1,
-         asset_name = $2,
-         asset_type = $3,
-         serial_number = $4,
-         brand = $5,
-         model = $6,
-         purchase_date = $7,
-         warranty_until = $8,
-         status = $9,
-         notes = $10
-     WHERE asset_id = $11
+         division_id = $2,
+         section_id = $3,
+         asset_name = $4,
+         asset_type = $5,
+         serial_number = $6,
+         brand = $7,
+         model = $8,
+         purchase_date = $9,
+         warranty_until = $10,
+         status = $11,
+         notes = $12
+     WHERE asset_id = $13
      RETURNING *`,
     [
       branch_id,
+      division_id || null,
+      section_id || null,
       asset_name,
       asset_type,
       serial_number || null,

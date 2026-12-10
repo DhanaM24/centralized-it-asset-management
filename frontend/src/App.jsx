@@ -6,6 +6,7 @@ import Dashboard from "./pages/dashboard/Dashboard";
 import Users from "./pages/users/Users";
 import Organization from "./pages/organization/Organization";
 import Branches from "./pages/branches/Branches";
+import DivisionsSections from "./pages/organization/DivisionsSections";
 import Assets from "./pages/assets/Assets";
 import Issues from "./pages/issues/Issues";
 import IssueDetails from "./pages/issues/IssueDetails";
@@ -89,6 +90,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={["Admin", "IT Staff"]}>
                 <Branches />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/divisions"
+            element={
+              <ProtectedRoute allowedRoles={["Admin", "IT Staff"]}>
+                <DivisionsSections />
               </ProtectedRoute>
             }
           />

@@ -2,6 +2,8 @@ const express = require("express");
 const cors = require("cors");
 const organizationRoutes = require("./routes/organizationRoutes");
 const branchRoutes = require("./routes/branchRoutes");
+const divisionRoutes = require("./routes/divisionRoutes");
+const sectionRoutes = require("./routes/sectionRoutes");
 const userRoutes = require("./routes/userRoutes");
 const authRoutes = require("./routes/authRoutes");
 const assetRoutes = require("./routes/assetRoutes");
@@ -21,6 +23,8 @@ app.use("/api/issues", issueRoutes);
 app.use("/api/repairs", repairRoutes);
 app.use("/api/organizations", organizationRoutes);
 app.use("/api/branches", branchRoutes);
+app.use("/api/divisions", divisionRoutes);
+app.use("/api/sections", sectionRoutes);
 
 // Welcome route
 app.get("/", (req, res) => {

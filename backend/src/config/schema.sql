@@ -11,6 +11,8 @@ DROP TABLE IF EXISTS repairs        CASCADE;
 DROP TABLE IF EXISTS issues         CASCADE;
 DROP TABLE IF EXISTS assets         CASCADE;
 DROP TABLE IF EXISTS users          CASCADE;
+DROP TABLE IF EXISTS sections       CASCADE;
+DROP TABLE IF EXISTS divisions      CASCADE;
 DROP TABLE IF EXISTS branches       CASCADE;
 DROP TABLE IF EXISTS organizations  CASCADE;
 
@@ -34,10 +36,32 @@ CREATE TABLE branches (
     created_at      TIMESTAMP DEFAULT NOW()
 );
 
+-- ── Divisions (Level 3) ────────────────────────────────────
+CREATE TABLE divisions (
+    division_id   SERIAL PRIMARY KEY,
+    branch_id     INTEGER NOT NULL REFERENCES branches(branch_id) ON DELETE CASCADE,
+    division_name VARCHAR(150) NOT NULL,
+    address       TEXT,
+    created_at    TIMESTAMP DEFAULT NOW(),
+    UNIQUE (branch_id, division_name)
+);
+
+-- ── Sections (Level 4) ─────────────────────────────────────
+CREATE TABLE sections (
+    section_id    SERIAL PRIMARY KEY,
+    division_id   INTEGER NOT NULL REFERENCES divisions(division_id) ON DELETE CASCADE,
+    section_name  VARCHAR(150) NOT NULL,
+    address       TEXT,
+    created_at    TIMESTAMP DEFAULT NOW(),
+    UNIQUE (division_id, section_name)
+);
+
 -- ── Users ──────────────────────────────────────────────────
 CREATE TABLE users (
     user_id       SERIAL PRIMARY KEY,
     branch_id     INTEGER REFERENCES branches(branch_id) ON DELETE SET NULL,
+    division_id   INTEGER REFERENCES divisions(division_id) ON DELETE SET NULL,
+    section_id    INTEGER REFERENCES sections(section_id) ON DELETE SET NULL,
     full_name     VARCHAR(150) NOT NULL,
     email         VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
@@ -50,6 +74,8 @@ CREATE TABLE users (
 CREATE TABLE assets (
     asset_id       SERIAL PRIMARY KEY,
     branch_id      INTEGER NOT NULL REFERENCES branches(branch_id) ON DELETE CASCADE,
+    division_id    INTEGER REFERENCES divisions(division_id) ON DELETE SET NULL,
+    section_id     INTEGER REFERENCES sections(section_id) ON DELETE SET NULL,
     asset_name     VARCHAR(150) NOT NULL,
     asset_type     VARCHAR(100) CHECK (asset_type IN ('Desktop','Laptop','Printer','Monitor','Switch','Router','UPS','Other')),
     serial_number  VARCHAR(100) UNIQUE,
@@ -122,7 +148,21 @@ VALUES
   (1, 'Trincomalee',               'ETFB-TRI', 'Trincomalee',  'Branch'),
   (1, 'Ampara',                    'ETFB-AMP', 'Ampara',       'Branch');
 
+-- ── Sample Divisions (Level 3) ───────────────────────────────────────
+INSERT INTO divisions (branch_id, division_name, address) VALUES
+  (1, 'IT Division', 'Head Office – Narahenpita'),
+  (1, 'HR Division', 'Head Office – Narahenpita'),
+  (7, 'Galle Office', 'Galle'),
+  (20, 'Ampara Office', 'Ampara');
+
+-- ── Sample Sections (Level 4) ────────────────────────────────────────
+INSERT INTO sections (division_id, section_name, address) VALUES
+  (1, 'Hardware', 'IT Division, Head Office'),
+  (1, 'Procurement Section', 'IT Division, Head Office'),
+  (1, 'Small Category', 'IT Division, Head Office'),
+  (1, 'Large', 'IT Division, Head Office');
+
 -- ── Sample admin user (password: Admin@1234) ─────────────────────────
-INSERT INTO users (branch_id, full_name, email, password_hash, role) VALUES
-  (1, 'System Administrator', 'admin@etfb.lk', '$2b$10$Q7E95V3J3clPrywktfzNq.Bc00Q0zMFUxLL66gIVYY./I5xS7khiy', 'Admin');
+INSERT INTO users (branch_id, division_id, section_id, full_name, email, password_hash, role) VALUES
+  (1, 1, 1, 'System Administrator', 'admin@etfb.lk', '$2b$10$Q7E95V3J3clPrywktfzNq.Bc00Q0zMFUxLL66gIVYY./I5xS7khiy', 'Admin');
 

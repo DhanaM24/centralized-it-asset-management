@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Users as UsersIcon, Plus, Search, Pencil, UserX } from "lucide-react";
 import MainLayout from "../../components/layout/MainLayout";
 import Modal from "../../components/common/Modal";
+import HierarchySelect from "../../components/common/HierarchySelect";
 import { api } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 
@@ -10,7 +11,10 @@ const INITIAL_FORM = {
   email: "",
   password: "",
   role: "Branch User",
+  organization_id: "",
   branch_id: "",
+  division_id: "",
+  section_id: "",
   is_active: true,
 };
 
@@ -19,7 +23,10 @@ function Users() {
   const isAdmin = hasRole("Admin");
 
   const [users, setUsers] = useState([]);
+  const [organizations, setOrganizations] = useState([]);
   const [branches, setBranches] = useState([]);
+  const [divisions, setDivisions] = useState([]);
+  const [sections, setSections] = useState([]);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [loading, setLoading] = useState(true);
@@ -34,12 +41,18 @@ function Users() {
     try {
       setLoading(true);
       setError("");
-      const [userData, branchData] = await Promise.all([
+      const [userData, orgData, branchData, divData, secData] = await Promise.all([
         api.get("/api/users"),
+        api.get("/api/organizations"),
         api.get("/api/branches"),
+        api.get("/api/divisions"),
+        api.get("/api/sections"),
       ]);
       setUsers(userData);
+      setOrganizations(orgData);
       setBranches(branchData);
+      setDivisions(divData);
+      setSections(secData);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -63,9 +76,12 @@ function Users() {
 
   const openCreateModal = () => {
     setEditingUser(null);
+    const firstOrg = organizations[0]?.organization_id || "";
+    const firstBranch = branches.find((b) => String(b.organization_id) === String(firstOrg)) || branches[0];
     setForm({
       ...INITIAL_FORM,
-      branch_id: branches[0]?.branch_id || "",
+      organization_id: firstOrg ? String(firstOrg) : "",
+      branch_id: firstBranch ? String(firstBranch.branch_id) : "",
     });
     setModalOpen(true);
   };
@@ -77,7 +93,10 @@ function Users() {
       email: user.email,
       password: "",
       role: user.role,
-      branch_id: user.branch_id || "",
+      organization_id: user.organization_id ? String(user.organization_id) : "",
+      branch_id: user.branch_id ? String(user.branch_id) : "",
+      division_id: user.division_id ? String(user.division_id) : "",
+      section_id: user.section_id ? String(user.section_id) : "",
       is_active: user.is_active,
     });
     setModalOpen(true);
@@ -180,7 +199,7 @@ function Users() {
                     <th className="px-5 py-3">Name</th>
                     <th className="px-5 py-3">Email</th>
                     <th className="px-5 py-3">Role</th>
-                    <th className="px-5 py-3">Branch</th>
+                    <th className="px-5 py-3">Branch / Division / Section</th>
                     <th className="px-5 py-3">Status</th>
                     {isAdmin && <th className="px-5 py-3 text-right">Actions</th>}
                   </tr>
@@ -195,7 +214,14 @@ function Users() {
                           {u.role}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-slate-600">{u.branch_name || "—"}</td>
+                      <td className="px-5 py-3.5 text-slate-600">
+                        <div>{u.branch_name || "—"}</div>
+                        {(u.division_name || u.section_name) && (
+                          <div className="text-xs text-slate-400">
+                            {[u.division_name, u.section_name].filter(Boolean).join(" › ")}
+                          </div>
+                        )}
+                      </td>
                       <td className="px-5 py-3.5">
                         <span
                           className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium ${
@@ -273,35 +299,29 @@ function Users() {
               className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Role</label>
-              <select
-                value={form.role}
-                onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
-              >
-                <option value="Admin">Admin</option>
-                <option value="IT Staff">IT Staff</option>
-                <option value="Branch User">Branch User</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Branch</label>
-              <select
-                value={form.branch_id}
-                onChange={(e) => setForm({ ...form, branch_id: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
-              >
-                <option value="">None</option>
-                {branches.map((b) => (
-                  <option key={b.branch_id} value={b.branch_id}>
-                    {b.branch_name}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Role</label>
+            <select
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-white"
+            >
+              <option value="Admin">Admin</option>
+              <option value="IT Staff">IT Staff</option>
+              <option value="Branch User">Branch User</option>
+            </select>
           </div>
+          <HierarchySelect
+            organizations={organizations}
+            branches={branches}
+            divisions={divisions}
+            sections={sections}
+            organizationId={form.organization_id}
+            branchId={form.branch_id}
+            divisionId={form.division_id}
+            sectionId={form.section_id}
+            onChange={(vals) => setForm({ ...form, ...vals })}
+          />
           {editingUser && (
             <label className="flex items-center gap-2 text-sm text-slate-700">
               <input
