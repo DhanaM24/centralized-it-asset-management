@@ -1,8 +1,9 @@
 const issueModel = require("../models/issueModel");
 const assetModel = require("../models/assetModel");
+const { notifyStaff, notifyUsers } = require("../services/notificationService");
 
 const VALID_PRIORITIES = ["Low", "Medium", "High"];
-const VALID_STATUSES = ["Submitted", "In Progress", "Resolved", "Closed"];
+const VALID_STATUSES = ["Submitted", "Inspected", "In Progress", "Resolved", "Closed"];
 
 const getIssues = async (req, res) => {
   try {
@@ -85,6 +86,14 @@ const addIssue = async (req, res) => {
       priority,
     });
 
+    await notifyStaff({
+      title: `New hardware issue: ${issue.issue_title}`,
+      message: `${priority} priority issue reported from a branch. Review and inspect the hardware.`,
+      type: "issue",
+      related_issue_id: issue.issue_id,
+      excludeUserId: req.user.user_id,
+    });
+
     res.status(201).json({
       message: "Hardware issue reported successfully",
       issue,
@@ -126,6 +135,11 @@ const editIssue = async (req, res) => {
       });
     }
 
+    const existing = await issueModel.getIssueById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ message: "Issue not found" });
+    }
+
     const issue = await issueModel.updateIssue(req.params.id, {
       asset_id,
       issue_title: issue_title.trim(),
@@ -134,8 +148,15 @@ const editIssue = async (req, res) => {
       status,
     });
 
-    if (!issue) {
-      return res.status(404).json({ message: "Issue not found" });
+    if (status !== existing.status && (status === "Resolved" || status === "Closed")) {
+      await notifyUsers({
+        userIds: [existing.reported_by],
+        title: `Issue ${status.toLowerCase()}: ${existing.issue_title}`,
+        message: `Head Office updated this issue status to ${status}.`,
+        type: "status",
+        related_issue_id: existing.issue_id,
+        excludeUserId: req.user.user_id,
+      });
     }
 
     res.json({
@@ -163,10 +184,22 @@ const changeIssueStatus = async (req, res) => {
       });
     }
 
+    const existing = await issueModel.getIssueById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ message: "Issue not found" });
+    }
+
     const issue = await issueModel.updateIssueStatus(req.params.id, status);
 
-    if (!issue) {
-      return res.status(404).json({ message: "Issue not found" });
+    if (status !== existing.status) {
+      await notifyUsers({
+        userIds: [existing.reported_by],
+        title: `Issue status: ${status}`,
+        message: `${existing.issue_title} is now ${status}.`,
+        type: "status",
+        related_issue_id: existing.issue_id,
+        excludeUserId: req.user.user_id,
+      });
     }
 
     res.json({

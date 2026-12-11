@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { Bell, Search, UserCircle } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { api } from "../../services/api";
 
 const pageTitles = {
   "/":             { title: "Dashboard",        sub: "System overview and statistics" },
@@ -9,7 +11,7 @@ const pageTitles = {
   "/branches":     { title: "Branches",         sub: "Head Office and branch offices" },
   "/assets":       { title: "Assets",           sub: "Company hardware inventory" },
   "/issues":       { title: "Issue Management", sub: "Hardware issue reports" },
-  "/repairs":      { title: "Repairs",          sub: "Inspection and repair records" },
+  "/repairs":      { title: "Repairs",          sub: "Technician assignment and repair records" },
   "/reports":      { title: "Reports",          sub: "Asset and issue reports" },
   "/profile":      { title: "My Profile",       sub: "Account settings" },
   "/notifications":{ title: "Notifications",    sub: "System alerts and updates" },
@@ -19,6 +21,27 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
+  const [unread, setUnread] = useState(0);
+
+  const loadUnread = async () => {
+    try {
+      const data = await api.get("/api/notifications/unread-count");
+      setUnread(data.unread || 0);
+    } catch {
+      setUnread(0);
+    }
+  };
+
+  useEffect(() => {
+    loadUnread();
+    const interval = setInterval(loadUnread, 30000);
+    const onUpdate = () => loadUnread();
+    window.addEventListener("notifications:updated", onUpdate);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("notifications:updated", onUpdate);
+    };
+  }, []);
 
   const path = location.pathname.startsWith("/issues/")
     ? "/issues"
@@ -51,7 +74,11 @@ function Navbar() {
           title="Notifications"
         >
           <Bell size={20} />
-          <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" />
+          {unread > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 bg-red-500 text-white text-[10px] leading-4 font-semibold rounded-full text-center">
+              {unread > 9 ? "9+" : unread}
+            </span>
+          )}
         </button>
 
         {/* Avatar */}

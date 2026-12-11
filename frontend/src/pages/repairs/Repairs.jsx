@@ -115,8 +115,8 @@ function Repairs() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">Repairs & Inspections</h1>
-            <p className="text-slate-500 text-sm mt-0.5">Assign technicians and track hardware repairs.</p>
+            <h1 className="text-2xl font-bold text-slate-800">Repairs</h1>
+            <p className="text-slate-500 text-sm mt-0.5">Assign technicians after inspection and track hardware repairs.</p>
           </div>
           {canManage && (
             <button
@@ -294,7 +294,7 @@ function Repairs() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Inspection / Repair Notes</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Repair Notes</label>
             <textarea
               rows={3}
               value={form.repair_notes}

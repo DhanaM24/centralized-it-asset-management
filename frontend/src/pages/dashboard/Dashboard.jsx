@@ -134,7 +134,7 @@ function Dashboard() {
   }, [canViewAll]);
 
   const openIssuesCount = useMemo(
-    () => issues.filter((i) => i.status === "Submitted" || i.status === "In Progress").length,
+    () => issues.filter((i) => ["Submitted", "Inspected", "In Progress"].includes(i.status)).length,
     [issues]
   );
 
@@ -236,7 +236,9 @@ function Dashboard() {
     return branches.map((b) => {
       const bAssets = assets.filter((a) => a.branch_id === b.branch_id).length;
       const bOpenIssues = issues.filter(
-        (i) => i.branch_id === b.branch_id && (i.status === "Submitted" || i.status === "In Progress")
+        (i) =>
+          i.branch_id === b.branch_id &&
+          ["Submitted", "Inspected", "In Progress"].includes(i.status)
       ).length;
       const status = bOpenIssues >= 5 ? "Alert" : bOpenIssues >= 2 ? "Warning" : "Normal";
       return {

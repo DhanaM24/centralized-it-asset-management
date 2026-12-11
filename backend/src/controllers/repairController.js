@@ -1,6 +1,7 @@
 const pool = require("../config/db");
 const repairModel = require("../models/repairModel");
 const issueModel = require("../models/issueModel");
+const { notifyUsers } = require("../services/notificationService");
 
 const VALID_REPAIR_STATUSES = [
   "Scheduled",
@@ -14,7 +15,7 @@ const VALID_REPAIR_STATUSES = [
  */
 const syncIssueAndAssetStatus = async (issue, repairStatus) => {
   if (repairStatus === "Scheduled" || repairStatus === "In Progress") {
-    if (issue.status === "Submitted") {
+    if (issue.status === "Submitted" || issue.status === "Inspected") {
       await issueModel.updateIssueStatus(issue.issue_id, "In Progress");
     }
     if (issue.asset_id) {
@@ -112,6 +113,15 @@ const addRepair = async (req, res) => {
 
     await syncIssueAndAssetStatus(issue, status);
 
+    await notifyUsers({
+      userIds: [issue.reported_by, assigned_to],
+      title: `Repair scheduled: ${issue.issue_title}`,
+      message: "A technician has been assigned and repair work is scheduled.",
+      type: "repair",
+      related_issue_id: issue.issue_id,
+      excludeUserId: req.user.user_id,
+    });
+
     res.status(201).json({
       message: "Repair record created successfully",
       repair,
@@ -161,6 +171,26 @@ const editRepair = async (req, res) => {
     const issue = await issueModel.getIssueById(existing.issue_id);
     if (issue) {
       await syncIssueAndAssetStatus(issue, status);
+
+      if (status === "Completed") {
+        await notifyUsers({
+          userIds: [issue.reported_by],
+          title: `Repair completed: ${issue.issue_title}`,
+          message: "Head Office IT completed the repair. The issue was marked as resolved.",
+          type: "repair",
+          related_issue_id: issue.issue_id,
+          excludeUserId: req.user.user_id,
+        });
+      } else if (status !== existing.status) {
+        await notifyUsers({
+          userIds: [issue.reported_by, assigned_to || existing.assigned_to],
+          title: `Repair ${status.toLowerCase()}: ${issue.issue_title}`,
+          message: `Repair status is now ${status}.`,
+          type: "repair",
+          related_issue_id: issue.issue_id,
+          excludeUserId: req.user.user_id,
+        });
+      }
     }
 
     res.json({

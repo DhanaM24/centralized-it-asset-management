@@ -9,6 +9,8 @@ const authRoutes = require("./routes/authRoutes");
 const assetRoutes = require("./routes/assetRoutes");
 const issueRoutes = require("./routes/issueRoutes");
 const repairRoutes = require("./routes/repairRoutes");
+const inspectionRoutes = require("./routes/inspectionRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 const app = express();
 
 // Middleware (must be before routes)
@@ -20,7 +22,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/assets", assetRoutes);
 app.use("/api/issues", issueRoutes);
+app.use("/api/inspections", inspectionRoutes);
 app.use("/api/repairs", repairRoutes);
+app.use("/api/notifications", notificationRoutes);
 app.use("/api/organizations", organizationRoutes);
 app.use("/api/branches", branchRoutes);
 app.use("/api/divisions", divisionRoutes);

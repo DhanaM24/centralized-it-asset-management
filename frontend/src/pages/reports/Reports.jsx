@@ -49,7 +49,9 @@ function Reports() {
         branch_name: b.branch_name,
         totalAssets: bAssets.length,
         underRepair: bAssets.filter((a) => a.status === "Under Repair").length,
-        openIssues: bIssues.filter((i) => i.status === "Submitted" || i.status === "In Progress").length,
+        openIssues: bIssues.filter((i) =>
+          ["Submitted", "Inspected", "In Progress"].includes(i.status)
+        ).length,
         resolvedIssues: bIssues.filter((i) => i.status === "Resolved" || i.status === "Closed").length,
         repairCost,
       };

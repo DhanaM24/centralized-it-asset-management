@@ -7,7 +7,7 @@ import { api } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 
 const PRIORITIES = ["Low", "Medium", "High"];
-const STATUSES = ["Submitted", "In Progress", "Resolved", "Closed"];
+const STATUSES = ["Submitted", "Inspected", "In Progress", "Resolved", "Closed"];
 
 function Issues() {
   const { user, hasRole } = useAuth();
@@ -114,6 +114,7 @@ function Issues() {
 
   const statusBadge = (s) => {
     if (s === "Resolved" || s === "Closed") return "bg-green-100 text-green-700";
+    if (s === "Inspected") return "bg-violet-100 text-violet-700";
     if (s === "In Progress") return "bg-blue-100 text-blue-700";
     return "bg-orange-100 text-orange-700";
   };

@@ -7,6 +7,8 @@
 -- CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- ── Drop tables (safe re-run) ──────────────────────────────
+DROP TABLE IF EXISTS notifications  CASCADE;
+DROP TABLE IF EXISTS inspections    CASCADE;
 DROP TABLE IF EXISTS repairs        CASCADE;
 DROP TABLE IF EXISTS issues         CASCADE;
 DROP TABLE IF EXISTS assets         CASCADE;
@@ -97,9 +99,19 @@ CREATE TABLE issues (
     issue_title     VARCHAR(200) NOT NULL,
     description     TEXT,
     priority        VARCHAR(20) CHECK (priority IN ('Low','Medium','High')) DEFAULT 'Medium',
-    status          VARCHAR(50) CHECK (status IN ('Submitted','In Progress','Resolved','Closed')) DEFAULT 'Submitted',
+    status          VARCHAR(50) CHECK (status IN ('Submitted','Inspected','In Progress','Resolved','Closed')) DEFAULT 'Submitted',
     reported_at     TIMESTAMP DEFAULT NOW(),
     resolved_at     TIMESTAMP
+);
+
+-- ── Inspections ────────────────────────────────────────────
+CREATE TABLE inspections (
+    inspection_id   SERIAL PRIMARY KEY,
+    issue_id        INTEGER NOT NULL REFERENCES issues(issue_id) ON DELETE CASCADE,
+    inspected_by    INTEGER REFERENCES users(user_id) ON DELETE SET NULL,
+    findings        TEXT NOT NULL,
+    repair_required BOOLEAN DEFAULT TRUE,
+    inspected_at    TIMESTAMP DEFAULT NOW()
 );
 
 -- ── Repairs ────────────────────────────────────────────────
@@ -113,6 +125,18 @@ CREATE TABLE repairs (
     completed_date  DATE,
     status          VARCHAR(50) CHECK (status IN ('Scheduled','In Progress','Completed','Cancelled')) DEFAULT 'Scheduled',
     created_at      TIMESTAMP DEFAULT NOW()
+);
+
+-- ── Notifications ──────────────────────────────────────────
+CREATE TABLE notifications (
+    notification_id   SERIAL PRIMARY KEY,
+    user_id           INTEGER NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    title             VARCHAR(200) NOT NULL,
+    message           TEXT,
+    type              VARCHAR(50) CHECK (type IN ('issue','inspection','repair','status')) DEFAULT 'issue',
+    related_issue_id  INTEGER REFERENCES issues(issue_id) ON DELETE CASCADE,
+    is_read           BOOLEAN DEFAULT FALSE,
+    created_at        TIMESTAMP DEFAULT NOW()
 );
 
 -- ============================================================
