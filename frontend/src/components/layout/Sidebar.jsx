@@ -11,9 +11,9 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  Package,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import logo from "../../assets/logo.png";
 
 const menuItems = [
   { name: "Dashboard", path: "/", icon: LayoutDashboard, end: true, roles: ["Admin", "IT Staff", " User"] },
@@ -43,15 +43,13 @@ function Sidebar() {
   return (
     <aside className="w-64 min-h-screen bg-slate-950 text-white flex flex-col shrink-0">
       {/* Logo */}
-      <div className="p-6 border-b border-slate-800">
-        <div className="flex items-center gap-3">
-          <div className="bg-blue-600 p-2 rounded-lg">
-            <Package size={24} />
-          </div>
-          <div>
-            <h1 className="font-bold text-lg leading-tight">IT Asset</h1>
-            <p className="text-xs text-slate-400">Management System</p>
-          </div>
+      <div className="p-4 border-b border-slate-800">
+        <div className="bg-white rounded-xl px-3 py-2 flex items-center justify-center">
+          <img
+            src={logo}
+            alt="IT Asset Manager"
+            className="h-10 w-auto object-contain"
+          />
         </div>
       </div>
 

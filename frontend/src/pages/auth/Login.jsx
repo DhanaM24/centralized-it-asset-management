@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import {
   Eye,
   EyeOff,
-  Package,
   Mail,
   Lock,
   ArrowRight,
@@ -15,6 +14,7 @@ import {
   Cpu,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import logo from "../../assets/logo.png";
 
 const CAPABILITIES = [
   {
@@ -88,18 +88,12 @@ function Login() {
 
       {/* Minimal top bar */}
       <header className="relative z-10 w-full max-w-5xl mx-auto flex items-center justify-between py-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-blue-600/25">
-            <Package size={18} />
-          </div>
-          <div className="leading-tight">
-            <span className="font-semibold text-sm tracking-tight text-slate-900 block">
-              IT Asset Management
-            </span>
-            <span className="text-[11px] text-slate-500 block">
-              Centralized Support Portal
-            </span>
-          </div>
+        <div className="flex items-center">
+          <img
+            src={logo}
+            alt="IT Asset Manager"
+            className="h-11 w-auto object-contain"
+          />
         </div>
 
         <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/85 backdrop-blur border border-blue-200/70 text-xs text-slate-700 shadow-2xs">
