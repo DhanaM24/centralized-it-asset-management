@@ -35,7 +35,7 @@ const getAssets = async (req, res) => {
   try {
     const filters = {
       branch_id:
-        req.user.role === "Branch User" ? req.user.branch_id : req.query.branch_id,
+        req.user.role === "User" ? req.user.branch_id : req.query.branch_id,
       asset_type: req.query.asset_type,
       status: req.query.status,
       search: req.query.search,
@@ -57,7 +57,7 @@ const getAsset = async (req, res) => {
       return res.status(404).json({ message: "Asset not found" });
     }
 
-    if (req.user.role === "Branch User" && asset.branch_id !== req.user.branch_id) {
+    if (req.user.role === "User" && asset.branch_id !== req.user.branch_id) {
       return res.status(403).json({
         message: "Forbidden: You can only view assets assigned to your branch",
       });

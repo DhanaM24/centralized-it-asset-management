@@ -1,7 +1,7 @@
 const bcrypt = require("bcryptjs");
 const userModel = require("../models/userModel");
 
-const VALID_ROLES = ["Admin", "IT Staff", "Branch User"];
+const VALID_ROLES = ["Admin", "IT Staff", "User"];
 
 const getUsers = async (req, res) => {
   try {
@@ -28,7 +28,7 @@ const getUser = async (req, res) => {
 
 const addUser = async (req, res) => {
   try {
-    const { branch_id, division_id, section_id, full_name, email, password, role = "Branch User", is_active = true } = req.body;
+    const { branch_id, division_id, section_id, full_name, email, password, role = "User", is_active = true } = req.body;
 
     if (!full_name?.trim() || !email?.trim() || !password?.trim()) {
       return res.status(400).json({

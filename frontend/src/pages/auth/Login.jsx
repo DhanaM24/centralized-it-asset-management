@@ -160,7 +160,7 @@ function Login() {
 
             <div className="relative flex items-center gap-2 text-[11px] text-blue-100/90 pt-4 border-t border-white/15">
               <ShieldCheck size={14} className="text-emerald-300 shrink-0" />
-              <span>Admin · IT Staff · Branch User</span>
+              <span>Admin · IT Staff · User</span>
             </div>
           </div>
 

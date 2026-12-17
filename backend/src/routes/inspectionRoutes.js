@@ -6,7 +6,7 @@ const { authenticateToken, authorizeRoles } = require("../middleware/authMiddlew
 
 router.use(authenticateToken);
 
-router.get("/", authorizeRoles("Admin", "IT Staff", "Branch User"), getInspections);
+router.get("/", authorizeRoles("Admin", "IT Staff", "User"), getInspections);
 router.post("/", authorizeRoles("Admin", "IT Staff"), addInspection);
 
 module.exports = router;

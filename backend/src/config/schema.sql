@@ -67,7 +67,7 @@ CREATE TABLE users (
     full_name     VARCHAR(150) NOT NULL,
     email         VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    role          VARCHAR(50) CHECK (role IN ('Admin', 'IT Staff', 'Branch User')) DEFAULT 'Branch User',
+    role          VARCHAR(50) CHECK (role IN ('Admin', 'IT Staff', 'User')) DEFAULT 'User',
     is_active     BOOLEAN DEFAULT TRUE,
     created_at    TIMESTAMP DEFAULT NOW()
 );

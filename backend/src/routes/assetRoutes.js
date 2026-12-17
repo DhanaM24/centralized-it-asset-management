@@ -16,8 +16,8 @@ const {
 
 router.use(authenticateToken);
 
-router.get("/", authorizeRoles("Admin", "IT Staff", "Branch User"), getAssets);
-router.get("/:id", authorizeRoles("Admin", "IT Staff", "Branch User"), getAsset);
+router.get("/", authorizeRoles("Admin", "IT Staff", "User"), getAssets);
+router.get("/:id", authorizeRoles("Admin", "IT Staff", "User"), getAsset);
 router.post("/", authorizeRoles("Admin", "IT Staff"), addAsset);
 router.put("/:id", authorizeRoles("Admin", "IT Staff"), editAsset);
 router.delete("/:id", authorizeRoles("Admin"), removeAsset);

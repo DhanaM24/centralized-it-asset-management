@@ -9,7 +9,7 @@ const getIssues = async (req, res) => {
   try {
     const filters = {
       branch_id:
-        req.user.role === "Branch User" ? req.user.branch_id : req.query.branch_id,
+        req.user.role === "User" ? req.user.branch_id : req.query.branch_id,
       status: req.query.status,
       priority: req.query.priority,
       asset_id: req.query.asset_id,
@@ -32,7 +32,7 @@ const getIssue = async (req, res) => {
       return res.status(404).json({ message: "Issue not found" });
     }
 
-    if (req.user.role === "Branch User" && issue.branch_id !== req.user.branch_id) {
+    if (req.user.role === "User" && issue.branch_id !== req.user.branch_id) {
       return res.status(403).json({
         message: "Forbidden: You can only view issues for your branch",
       });
@@ -49,7 +49,7 @@ const addIssue = async (req, res) => {
   try {
     const { asset_id, issue_title, description, priority = "Medium" } = req.body;
     const branch_id =
-      req.user.role === "Branch User"
+      req.user.role === "User"
         ? req.user.branch_id
         : req.body.branch_id || req.user.branch_id;
 
@@ -70,7 +70,7 @@ const addIssue = async (req, res) => {
       if (!asset) {
         return res.status(400).json({ message: "Selected asset does not exist" });
       }
-      if (req.user.role === "Branch User" && asset.branch_id !== branch_id) {
+      if (req.user.role === "User" && asset.branch_id !== branch_id) {
         return res.status(403).json({
           message: "Forbidden: You can only report issues for assets in your branch",
         });

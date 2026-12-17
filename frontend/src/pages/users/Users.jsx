@@ -10,7 +10,7 @@ const INITIAL_FORM = {
   full_name: "",
   email: "",
   password: "",
-  role: "Branch User",
+  role: "User",
   organization_id: "",
   branch_id: "",
   division_id: "",
@@ -176,7 +176,7 @@ function Users() {
             <option value="ALL">All Roles</option>
             <option value="Admin">Admin</option>
             <option value="IT Staff">IT Staff</option>
-            <option value="Branch User">Branch User</option>
+            <option value="User">User</option>
           </select>
         </div>
 
@@ -308,7 +308,7 @@ function Users() {
             >
               <option value="Admin">Admin</option>
               <option value="IT Staff">IT Staff</option>
-              <option value="Branch User">Branch User</option>
+              <option value="User">User</option>
             </select>
           </div>
           <HierarchySelect

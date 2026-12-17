@@ -6,7 +6,7 @@ const getInspections = async (req, res) => {
   try {
     const filters = {
       issue_id: req.query.issue_id,
-      branch_id: req.user.role === "Branch User" ? req.user.branch_id : req.query.branch_id,
+      branch_id: req.user.role === "User" ? req.user.branch_id : req.query.branch_id,
     };
 
     const inspections = await inspectionModel.getAllInspections(filters);

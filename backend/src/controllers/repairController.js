@@ -39,7 +39,7 @@ const getRepairs = async (req, res) => {
   try {
     const filters = {
       branch_id:
-        req.user.role === "Branch User" ? req.user.branch_id : req.query.branch_id,
+        req.user.role === "User" ? req.user.branch_id : req.query.branch_id,
       issue_id: req.query.issue_id,
       assigned_to: req.query.assigned_to,
       status: req.query.status,
@@ -61,7 +61,7 @@ const getRepair = async (req, res) => {
       return res.status(404).json({ message: "Repair record not found" });
     }
 
-    if (req.user.role === "Branch User" && repair.branch_id !== req.user.branch_id) {
+    if (req.user.role === "User" && repair.branch_id !== req.user.branch_id) {
       return res.status(403).json({
         message: "Forbidden: You can only view repairs for your branch",
       });
