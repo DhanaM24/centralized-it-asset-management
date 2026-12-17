@@ -16,15 +16,15 @@ import {
 import { useAuth } from "../../context/AuthContext";
 
 const menuItems = [
-  { name: "Dashboard",        path: "/",             icon: LayoutDashboard, end: true, roles: ["Admin", "IT Staff", "Branch User"] },
-  { name: "User Management",  path: "/users",        icon: Users,           roles: ["Admin", "IT Staff"] },
-  { name: "Organization",        path: "/organization", icon: Building2,       roles: ["Admin", "IT Staff"] },
-  { name: "Branches",            path: "/branches",     icon: GitBranch,       roles: ["Admin", "IT Staff"] },
-  { name: "Divisions & Sections",path: "/divisions",    icon: Layers,          roles: ["Admin", "IT Staff"] },
-  { name: "Assets",           path: "/assets",       icon: Monitor,         roles: ["Admin", "IT Staff", "Branch User"] },
-  { name: "Issue Management", path: "/issues",       icon: ClipboardList,   roles: ["Admin", "IT Staff", "Branch User"] },
-  { name: "Repairs",          path: "/repairs",      icon: Wrench,          roles: ["Admin", "IT Staff", "Branch User"] },
-  { name: "Reports",          path: "/reports",      icon: BarChart3,       roles: ["Admin", "IT Staff"] },
+  { name: "Dashboard", path: "/", icon: LayoutDashboard, end: true, roles: ["Admin", "IT Staff", " User"] },
+  { name: "User Management", path: "/users", icon: Users, roles: ["Admin", "IT Staff"] },
+  { name: "Organization", path: "/organization", icon: Building2, roles: ["Admin", "IT Staff"] },
+  { name: "Branches", path: "/branches", icon: GitBranch, roles: ["Admin", "IT Staff"] },
+  { name: "Divisions & Sections", path: "/divisions", icon: Layers, roles: ["Admin", "IT Staff"] },
+  { name: "Assets", path: "/assets", icon: Monitor, roles: ["Admin", "IT Staff", " User"] },
+  { name: "Issue Management", path: "/issues", icon: ClipboardList, roles: ["Admin", "IT Staff", " User"] },
+  { name: "Repairs", path: "/repairs", icon: Wrench, roles: ["Admin", "IT Staff", " User"] },
+  { name: "Reports", path: "/reports", icon: BarChart3, roles: ["Admin", "IT Staff"] },
 ];
 
 function Sidebar() {
@@ -69,9 +69,9 @@ function Sidebar() {
               className={({ isActive }) =>
                 `w-full flex items-center gap-3 px-4 py-2.5 mb-1 rounded-lg text-sm transition-all
                  ${isActive
-                   ? "bg-blue-600 text-white shadow-sm"
-                   : "text-slate-400 hover:bg-slate-800 hover:text-white"
-                 }`
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                }`
               }
             >
               <Icon size={18} />
